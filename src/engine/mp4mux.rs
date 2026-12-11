@@ -714,13 +714,7 @@ fn build_trak(
         push_u16(&mut p, 0);
         full_box(b"smhd", 0, 0, &p)
     };
-    let mut dref_payload = Vec::new();
-    push_u32(&mut dref_payload, 1);
-    dref_payload.extend_from_slice(&full_box(b"url ", 0, 1, &[]));
-    let dinf = bx(
-        b"dinf",
-        &bx(b"dref", &full_box(b"dref", 0, 0, &dref_payload)),
-    );
+    let dinf = build_dinf();
     let mut minf_inner = media_header;
     minf_inner.extend_from_slice(&dinf);
     minf_inner.extend_from_slice(&stbl);
@@ -774,6 +768,18 @@ fn build_avc_sample_entry(sps: &[u8], pps: &[u8], width: u32, height: u32) -> Re
     push_u16(&mut p, 0xFFFF); // pre_defined = -1
     p.extend_from_slice(&avcc_box);
     Ok(bx(b"avc1", &p))
+}
+
+/// dinf > dref > (version/flags, entry_count = 1, url "same file").
+///
+/// Exactly one dref level: an earlier version nested a second dref inside the
+/// first, which made every produced MP4 unreadable - the parser reads the
+/// dref payload as the entry count and finds a box header instead.
+fn build_dinf() -> Vec<u8> {
+    let mut dref_payload = Vec::new();
+    push_u32(&mut dref_payload, 1);
+    dref_payload.extend_from_slice(&full_box(b"url ", 0, 1, &[]));
+    bx(b"dinf", &full_box(b"dref", 0, 0, &dref_payload))
 }
 
 fn build_mp4a_sample_entry(params: &AudioParams, track_id: u32, avg_bitrate: u32) -> Vec<u8> {
@@ -1184,6 +1190,26 @@ mod tests {
         assert_eq!(params.sample_rate, 48000);
         assert_eq!(params.channels, 2);
         assert_eq!(header_len, 7);
+    }
+
+    #[test]
+    fn dinf_has_exactly_one_dref_level() {
+        let dinf = build_dinf();
+        // dinf header: size + type
+        assert_eq!(&dinf[4..8], b"dinf");
+        let dinf_size = u32::from_be_bytes([dinf[0], dinf[1], dinf[2], dinf[3]]) as usize;
+        assert_eq!(dinf_size, dinf.len(), "dinf size must match its bytes");
+        // first child must be dref, not another dinf or dref
+        assert_eq!(&dinf[12..16], b"dref");
+        let dref_size = u32::from_be_bytes([dinf[8], dinf[9], dinf[10], dinf[11]]) as usize;
+        assert_eq!(dref_size, dinf.len() - 8, "dref must fill dinf");
+        // dref payload: version/flags (4) then entry_count (1)
+        assert_eq!(&dinf[16..20], &[0, 0, 0, 0], "dref version/flags");
+        assert_eq!(&dinf[20..24], &[0, 0, 0, 1], "exactly one data reference");
+        // the single entry is a self-contained url box
+        assert_eq!(&dinf[28..32], b"url ");
+        assert_eq!(&dinf[32..36], &[0, 0, 0, 1], "url flag: media in this file");
+        assert_eq!(dinf.len(), 36, "dinf is 36 bytes when written correctly");
     }
 
     #[test]

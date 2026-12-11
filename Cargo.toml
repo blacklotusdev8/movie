@@ -1,0 +1,31 @@
+[package]
+name = "lookmovie-dl"
+version = "0.2.0"
+edition = "2021"
+description = "Download videos from lookmovie2.to (shows and movies) over HLS, with GUI and built-in MP4 muxing"
+license = "MIT"
+
+[[bin]]
+name = "lookmovie-dl"
+path = "src/main.rs"
+
+[features]
+default = ["gui"]
+gui = ["eframe", "rfd"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+indicatif = "0.17"
+regex = "1"
+reqwest = { version = "0.12", features = ["json", "cookies", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+eframe = { version = "0.32", optional = true }
+rfd = { version = "0.16", optional = true }
+
+[profile.release]
+opt-level = 3

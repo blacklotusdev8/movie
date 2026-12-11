@@ -354,19 +354,19 @@ svg { display: block; }
   width: auto;
   max-width: none;
   transform: scaleX(-1);
-  mix-blend-mode: darken;
   user-select: none;
 }
-.hero-img-dark { display: none; }
-[data-theme="charcoal"] .hero-img-light { display: none; }
-[data-theme="charcoal"] .hero-img-dark { display: block; mix-blend-mode: lighten; }
-.vault { width: min(100%, 400px); height: auto; }
-.float-card { animation: drift 9s ease-in-out infinite; }
-.float-card.two { animation-delay: -4.5s; }
-@keyframes drift {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
-}
+.hero-img-cream,
+.hero-img-charcoal,
+.hero-img-tan,
+.hero-img-slate,
+.hero-img-lilac { display: none; }
+html:not([data-theme]) .hero-img-cream,
+[data-theme="cream"] .hero-img-cream,
+[data-theme="charcoal"] .hero-img-charcoal,
+[data-theme="tan"] .hero-img-tan,
+[data-theme="slate"] .hero-img-slate,
+[data-theme="lilac"] .hero-img-lilac { display: block; }
 .hero-copy { display: flex; flex-direction: column; gap: 12px; max-width: 56%; margin-inline-start: auto; z-index: 1; }
 .kicker {
   display: flex; align-items: center; gap: 10px;

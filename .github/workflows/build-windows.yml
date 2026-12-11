@@ -1,0 +1,61 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Fetch static ffmpeg
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg
+          $exe = Get-ChildItem -Path ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          if (-not $exe) { throw "ffmpeg.exe not found in the archive" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item $exe.FullName dist/ffmpeg.exe
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Copy-Item target/release/lotus-downloader.exe dist/lotus-downloader.exe
+          Copy-Item README.md dist/README.md
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          echo "LOTUS_VERSION=$version" >> $env:GITHUB_ENV
+          Compress-Archive -Path dist/* -DestinationPath lotus-downloader-windows-x64.zip -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lotus-downloader-windows-x64
+          path: lotus-downloader-windows-x64.zip
+          retention-days: 30
+
+      - name: Publish release asset
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v$env:LOTUS_VERSION-win.${{ github.run_number }}"
+          gh release create $tag lotus-downloader-windows-x64.zip `
+            --title "Lotus Downloader $env:LOTUS_VERSION (Windows x64)" `
+            --notes "Self-contained Windows build: lotus-downloader.exe plus a static ffmpeg.exe beside it. Unzip the whole folder and run lotus-downloader.exe; it opens the interface in your browser and saves downloads to Downloads\Lotus Downloader."

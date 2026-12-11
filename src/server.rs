@@ -142,7 +142,7 @@ fn route(
                 if let Some(v) = payload.get("quota_gb").and_then(|v| v.as_u64()) {
                     s.quota_gb = v.clamp(1, 100_000);
                 }
-                for key in ["keep_parts", "auto_mux", "notify", "auto_start", "reduce_motion", "reduce_transparency", "save_thumbnails"] {
+                for key in ["keep_parts", "auto_mux", "notify", "auto_start", "reduce_motion", "reduce_transparency"] {
                     if let Some(v) = payload.get(key).and_then(|v| v.as_bool()) {
                         match key {
                             "keep_parts" => s.keep_parts = v,
@@ -151,13 +151,9 @@ fn route(
                             "auto_start" => s.auto_start = v,
                             "reduce_motion" => s.reduce_motion = v,
                             "reduce_transparency" => s.reduce_transparency = v,
-                            "save_thumbnails" => s.save_thumbnails = v,
                             _ => {}
                         }
                     }
-                }
-                if let Some(v) = payload.get("speed_limit").and_then(|v| v.as_u64()) {
-                    s.speed_limit = v;
                 }
                 if let Some(v) = payload.get("language").and_then(|v| v.as_str()) {
                     s.language = v.to_string();

@@ -326,10 +326,8 @@ svg { display: block; }
 /* hero */
 .hero {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  display: flex;
   align-items: center;
-  gap: 12px;
   min-height: 204px;
   padding: 24px 32px;
   border-radius: var(--r-lg);
@@ -339,7 +337,29 @@ svg { display: block; }
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
-.hero-art { display: flex; align-items: center; justify-content: center; }
+/* The artwork is a square whose left third is empty on purpose: it is anchored
+   to the right edge at the hero height, and the headline sits in that empty
+   space. A blend mode keeps its baked-in ground from showing as a rectangle. */
+.hero-art {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.hero-img {
+  height: 148%;
+  width: auto;
+  max-width: none;
+  transform: scaleX(-1);
+  mix-blend-mode: darken;
+  user-select: none;
+}
+.hero-img-dark { display: none; }
+[data-theme="charcoal"] .hero-img-light { display: none; }
+[data-theme="charcoal"] .hero-img-dark { display: block; mix-blend-mode: lighten; }
 .vault { width: min(100%, 400px); height: auto; }
 .float-card { animation: drift 9s ease-in-out infinite; }
 .float-card.two { animation-delay: -4.5s; }
@@ -347,7 +367,7 @@ svg { display: block; }
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-9px); }
 }
-.hero-copy { display: flex; flex-direction: column; gap: 12px; }
+.hero-copy { display: flex; flex-direction: column; gap: 12px; max-width: 56%; margin-inline-start: auto; z-index: 1; }
 .kicker {
   display: flex; align-items: center; gap: 10px;
   font-size: 12.5px; font-weight: 700; color: var(--muted);
@@ -713,8 +733,25 @@ svg { display: block; }
   :root { --sidebar-w: 76px; }
   .brand-text, .nav-item span:first-of-type, .storage { display: none; }
   .nav-item { justify-content: center; }
-  .hero { grid-template-columns: 1fr; }
+  .hero-copy { max-width: 100%; }
   .hero-art { display: none; }
   .settings-grid { grid-template-columns: 1fr; }
   .tab-rail { flex-direction: row; flex-wrap: wrap; border: 0; padding: 0; }
+}
+
+/* accessibility toggles are real: they change how the page behaves */
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+}
+body.reduce-transparency .backdrop {
+  background: rgba(12, 14, 12, .78);
+  backdrop-filter: none;
+}
+body.reduce-transparency .hero,
+body.reduce-transparency .settings-hero,
+body.reduce-transparency .panel,
+body.reduce-transparency .storage {
+  background-image: none;
 }

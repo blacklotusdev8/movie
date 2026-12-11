@@ -157,6 +157,10 @@ function visibleJobs() {
   if (state.nav === "favorites") list = list.filter((j) => j.favorite);
   if (state.nav === "scheduled") list = [];
   if (q) list = list.filter((j) => (j.name + " " + j.host).toLowerCase().includes(q));
+  const sort = state.settings.sort || "recent";
+  if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  else if (sort === "size") list.sort((a, b) => (b.bytes_total || 0) - (a.bytes_total || 0));
+  else list.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
   return list;
 }
 
@@ -247,7 +251,7 @@ const SETTING_TABS = {
   general: () => [
     { type: "toggle", key: "auto_start", label: "بدء التحميل تلقائيًا", desc: "يبدأ التحميل فور إضافة الرابط، بدلًا من انتظار تأكيد." },
     { type: "toggle", key: "notify", label: "إشعار عند اكتمال التحميل", desc: "تنبيه داخل البرنامج عند وصول الملف." },
-    { type: "select", key: "language", label: "لغة الواجهة", desc: "العربية هي الافتراضية، والاتجاه من اليمين إلى اليسار.", options: [["ar", "العربية"], ["en", "English"]] },
+    { type: "select", key: "language", label: "لغة الواجهة", desc: "العربية هي اللغة الوحيدة حاليًا، والاتجاه من اليمين إلى اليسار.", options: [["ar", "العربية"], ["en", "English — قريبًا"]] },
     { type: "info", label: "مجلد التنزيلات", desc: state.dir, action: "open-folder", actionLabel: "فتح المجلد" },
   ],
   downloads: () => [
@@ -257,13 +261,12 @@ const SETTING_TABS = {
     { type: "select", key: "sort", label: "ترتيب القائمة", desc: "الترتيب الافتراضي لعرض التحميلات.", options: [["recent", "الأحدث"], ["name", "الاسم"], ["size", "الحجم"]] },
   ],
   network: () => [
-    { type: "select", key: "speed_limit", label: "حد السرعة", desc: "سقف تقريبي للسرعة لكل تحميل. صفر يعني بلا حد.", options: [[0, "بلا حد"], [5, "5 ميجابايت/ث"], [10, "10 ميجابايت/ث"], [20, "20 ميجابايت/ث"]] },
     { type: "info", label: "بروتوكول النقل", desc: "HTTP/2 عبر TLS (rustls) — بدون مكتبات نظام خارجية." },
     { type: "info", label: "المصدر المقبول", desc: "روابط .m3u8 مباشرة فقط (HLS)، مع دعم AES-128 وfMP4." },
   ],
   appearance: () => [
     { type: "swatches", key: "theme", label: "الثيم", desc: "خمس لوحات فوق تخطيط واحد. اللون المميز فقط يتغيّر." },
-    { type: "toggle", key: "save_thumbnails", label: "حفظ صورة مصغّرة", desc: "يحفظ إطارًا من كل ملف مكتمل لعرضه في القائمة." },
+
   ],
   access: () => [
     { type: "select", key: "font_scale", label: "حجم الخط", desc: "يضبط مقياس النص في كل الواجهة.", options: [[0.9, "صغير"], [1, "عادي"], [1.1, "كبير"], [1.2, "أكبر"]] },

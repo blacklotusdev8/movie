@@ -1,0 +1,9 @@
+/target
+/target-gui
+*.parts/
+smoke/
+smoke-full/
+probe*.py
+seg1.ts
+seg-s4e6-1.ts
+segtest-*.ts

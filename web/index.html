@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="cream">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotus Downloader — مدير التحميلات</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-text">
+        <span class="brand-mark">Lotus</span>
+        <span class="brand-sub">Downloader</span>
+      </span>
+      <svg viewBox="0 0 24 24" class="chev" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-active" data-nav="overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>نظرة عامة</span>
+      </button>
+      <button class="nav-item" data-nav="all">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>كل التحميلات</span>
+      </button>
+      <button class="nav-item" data-nav="active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>النشطة</span>
+        <span class="badge" id="nav-active">0</span>
+      </button>
+      <button class="nav-item" data-nav="done">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>المكتملة</span>
+      </button>
+      <button class="nav-item" data-nav="scheduled">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>المجدولة</span>
+      </button>
+      <button class="nav-item" data-nav="favorites">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 10.2l5.4-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span>المفضلة</span>
+      </button>
+
+      <div class="nav-sep"></div>
+
+      <button class="nav-item" data-nav="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+
+    <div class="storage">
+      <div class="storage-head">
+        <span class="storage-label">الخزين</span>
+        <span class="storage-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" id="storage-ring"/></svg></span>
+      </div>
+      <div class="storage-value"><span id="storage-used">0</span> / <span id="storage-total">512</span> جيجابايت</div>
+      <div class="storage-bar"><i id="storage-fill"></i></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ============================ downloads ============================ -->
+    <section class="screen" data-screen="downloads">
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 420 300" class="vault">
+            <defs>
+              <linearGradient id="doorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--art-1)"/>
+                <stop offset="100%" stop-color="var(--art-2)"/>
+              </linearGradient>
+              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--art-card-1)"/>
+                <stop offset="100%" stop-color="var(--art-card-2)"/>
+              </linearGradient>
+              <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="9"/>
+              </filter>
+            </defs>
+            <ellipse cx="214" cy="168" rx="132" ry="126" fill="var(--art-shadow)" filter="url(#soft)" opacity=".55"/>
+            <circle cx="214" cy="150" r="118" fill="url(#doorGrad)"/>
+            <circle cx="214" cy="150" r="118" fill="none" stroke="var(--art-line)" stroke-width="1.5" opacity=".7"/>
+            <circle cx="214" cy="150" r="96" fill="none" stroke="var(--art-line)" stroke-width="1.2" opacity=".5"/>
+            <circle cx="214" cy="150" r="66" fill="var(--art-inner)"/>
+            <g stroke="var(--art-line)" stroke-width="7" stroke-linecap="round" opacity=".55">
+              <path d="M214 84v132M148 150h132M167 103l94 94M261 103l-94 94"/>
+            </g>
+            <circle cx="214" cy="150" r="46" fill="var(--art-hub)"/>
+            <path d="M214 132v26m0 0l-9-9m9 9l9-9" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M198 176h32" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+            <g class="float-card" opacity=".95">
+              <rect x="30" y="66" width="96" height="58" rx="14" fill="url(#cardGrad)"/>
+              <rect x="44" y="84" width="46" height="6" rx="3" fill="var(--art-card-ink)" opacity=".55"/>
+              <rect x="44" y="98" width="64" height="5" rx="2.5" fill="var(--art-card-ink)" opacity=".28"/>
+            </g>
+            <g class="float-card two" opacity=".95">
+              <rect x="292" y="206" width="104" height="62" rx="15" fill="url(#cardGrad)"/>
+              <rect x="306" y="224" width="52" height="6" rx="3" fill="var(--art-card-ink)" opacity=".5"/>
+              <rect x="306" y="238" width="70" height="5" rx="2.5" fill="var(--art-card-ink)" opacity=".25"/>
+            </g>
+            <circle cx="352" cy="86" r="17" fill="var(--accent)" opacity=".18"/>
+            <circle cx="352" cy="86" r="6.5" fill="var(--accent)"/>
+          </svg>
+        </div>
+
+        <div class="hero-copy">
+          <div class="kicker"><span class="kicker-rule"></span><span id="hero-kicker">مساحة هادئة للتحميل</span></div>
+          <h1 class="hero-title" id="hero-title">حمّل ما تريد،<br>واتركه يصل.</h1>
+          <p class="hero-sub" id="hero-sub">روابط بث مباشر، سرعة ثابتة، وملفات مرتّبة — بدون ضجيج.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="new-download">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              تحميل جديد
+            </button>
+            <button class="btn btn-ghost" id="open-folder">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 016.5 5h3l2 2.5h6A2.5 2.5 0 0120 10v7a2 2 0 01-2 2H6a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              مجلد التنزيلات
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head">
+          <div class="panel-title">
+            <span class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+            <h2 id="list-title">قيد التحميل الآن</h2>
+          </div>
+          <div class="panel-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="search" type="search" placeholder="ابحث في التحميلات" autocomplete="off">
+            </label>
+            <button class="chip" id="sort-chip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span id="sort-label">الأحدث</span>
+            </button>
+            <button class="chip chip-count" id="count-chip">
+              <span id="count-label">0 تحميلات نشطة</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="rows" id="rows"></div>
+        <div class="empty" id="empty" hidden>
+          <p>لا يوجد شيء هنا بعد.</p>
+          <button class="btn btn-primary small" id="empty-add">أضف رابط تحميل</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================ settings ============================ -->
+    <section class="screen" data-screen="settings" hidden>
+      <label class="search settings-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="settings-search" type="search" placeholder="ابحث في الإعدادات" autocomplete="off">
+      </label>
+
+      <section class="settings-hero">
+        <div class="settings-hero-copy">
+          <div class="kicker"><span class="kicker-rule"></span><span>تفضيلاتك</span></div>
+          <h1 class="settings-title">الإعدادات</h1>
+          <p class="hero-sub">كل ما يخص التحميل والمظهر، في مكان واحد.</p>
+        </div>
+        <svg class="gear-art" viewBox="0 0 240 200" aria-hidden="true">
+          <circle cx="150" cy="100" r="62" fill="var(--art-inner)"/>
+          <g stroke="var(--accent)" stroke-width="9" stroke-linecap="round" opacity=".85">
+            <path d="M150 22v14M150 164v14M72 100h14M214 100h14M95 45l10 10M195 145l10 10M205 45l-10 10M105 145l-10 10"/>
+          </g>
+          <circle cx="150" cy="100" r="38" fill="none" stroke="var(--accent)" stroke-width="9" opacity=".85"/>
+          <circle cx="150" cy="100" r="14" fill="var(--accent)" opacity=".9"/>
+          <circle cx="60" cy="150" r="10" fill="var(--accent)" opacity=".25"/>
+          <circle cx="72" cy="52" r="6" fill="var(--accent)" opacity=".35"/>
+        </svg>
+      </section>
+
+      <section class="panel settings-panel">
+        <div class="settings-grid">
+          <nav class="tab-rail" id="tab-rail">
+            <button class="tab is-active" data-tab="general">عام</button>
+            <button class="tab" data-tab="downloads">التحميلات</button>
+            <button class="tab" data-tab="network">الشبكة</button>
+            <button class="tab" data-tab="appearance">المظهر</button>
+            <button class="tab" data-tab="access">إمكانية الوصول</button>
+            <button class="tab" data-tab="advanced">متقدم</button>
+            <button class="tab" data-tab="about">حول</button>
+          </nav>
+          <div class="settings-body" id="settings-body">
+            <!-- rows injected -->
+          </div>
+        </div>
+        <footer class="settings-foot">
+          <span class="version">Lotus Downloader <span id="version">0.3.0</span> — واجهة عربية بالكامل</span>
+          <button class="btn btn-ghost small" id="restore-defaults">استعادة الافتراضي</button>
+        </footer>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- ============================ stat bar ============================ -->
+<div class="statbar">
+  <div class="stat">
+    <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+    <span class="stat-label">المساحة المتاحة</span>
+    <span class="stat-value" id="stat-free">—</span>
+  </div>
+  <div class="stat">
+    <span class="stat-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <span class="stat-label">المكتبة</span>
+    <span class="stat-value" id="stat-library">—</span>
+  </div>
+  <div class="stat">
+    <span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4.5l3 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <span class="stat-label">اليوم</span>
+    <span class="stat-value" id="stat-today">—</span>
+  </div>
+  <div class="stat">
+    <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+    <span class="stat-label">السرعة الحالية</span>
+    <span class="stat-value" id="stat-speed">—</span>
+  </div>
+</div>
+
+<!-- ============================ modal ============================ -->
+<div class="backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal-head">
+      <h2 id="modal-title">تحميل جديد</h2>
+      <button class="icon-btn" id="modal-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <p class="modal-sub">الصق رابط بث مباشر بصيغة <code>.m3u8</code> — البرنامج يقرأ القائمة ويتحمّل كل مقاطعها.</p>
+    <label class="url-field">
+      <input id="url-input" type="url" dir="ltr" placeholder="https://example.com/stream/index.m3u8" autocomplete="off" spellcheck="false">
+      <button class="paste-btn" id="paste-btn" type="button">لصق</button>
+    </label>
+    <div class="probe" id="probe" hidden></div>
+    <div class="modal-error" id="modal-error" hidden></div>
+    <footer class="modal-foot">
+      <button class="btn btn-ghost" id="modal-cancel">إلغاء</button>
+      <button class="btn btn-primary" id="modal-start">ابدأ التحميل</button>
+    </footer>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

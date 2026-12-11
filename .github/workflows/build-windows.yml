@@ -33,13 +33,21 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
-          Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip
-          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg
-          $exe = Get-ChildItem -Path ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1
-          if (-not $exe) { throw "ffmpeg.exe not found in the archive" }
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item $exe.FullName dist/ffmpeg.exe
+          try {
+            Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip -MaximumRetryCount 3 -RetryIntervalSec 5
+            Expand-Archive ffmpeg.zip -DestinationPath ffmpeg -Force
+            $exe = Get-ChildItem -Path ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+            if (-not $exe) { throw "ffmpeg.exe not found in the archive" }
+            Copy-Item $exe.FullName dist/ffmpeg.exe
+            echo "LOTUS_FFMPEG=included" >> $env:GITHUB_ENV
+            "ffmpeg sidecar: included ($($exe.Name))" >> $env:GITHUB_STEP_SUMMARY
+          } catch {
+            echo "LOTUS_FFMPEG=skipped" >> $env:GITHUB_ENV
+            Write-Host "::warning::ffmpeg sidecar skipped, publishing without it: $($_.Exception.Message)"
+            "ffmpeg sidecar: SKIPPED - $($_.Exception.Message). The build is published without ffmpeg.exe and relies on the app's built-in muxer for H.264+AAC." >> $env:GITHUB_STEP_SUMMARY
+          }
 
       - name: Package
         shell: pwsh
@@ -64,6 +72,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "v$env:LOTUS_VERSION-win.${{ github.run_number }}"
+          $sidecar = if ($env:LOTUS_FFMPEG -eq "included") { " plus a static ffmpeg.exe beside it" } else { ", with no bundled ffmpeg - this build relies on the app's built-in muxer for H.264+AAC" }
           gh release create $tag lotus-downloader-windows-x64.zip `
             --title "Lotus Downloader $env:LOTUS_VERSION (Windows x64)" `
-            --notes "Self-contained Windows build: lotus-downloader.exe plus a static ffmpeg.exe beside it. Unzip the whole folder and run lotus-downloader.exe; it opens the interface in your browser and saves downloads to Downloads\Lotus Downloader."
+            --notes "Self-contained Windows build: lotus-downloader.exe${sidecar}. Unzip the whole folder and run lotus-downloader.exe; it opens the interface in your browser and saves downloads to Downloads\Lotus Downloader."
